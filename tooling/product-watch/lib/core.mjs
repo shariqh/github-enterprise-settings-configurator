@@ -72,6 +72,12 @@ export function canonicalizeUrl(value) {
   try {
     const url = new URL(normalizeWhitespace(value));
     url.hash = "";
+    // The changelog moved from github.blog to blog.github.com in December 2026.
+    // Keep the original host so candidate keys and fingerprints of entries
+    // already filed as review issues stay stable; github.blog still redirects.
+    if (url.hostname === "blog.github.com" && url.pathname.startsWith("/changelog/")) {
+      url.hostname = "github.blog";
+    }
     for (const key of [...url.searchParams.keys()]) {
       if (key.startsWith("utm_") || key === "ref" || key === "source") {
         url.searchParams.delete(key);

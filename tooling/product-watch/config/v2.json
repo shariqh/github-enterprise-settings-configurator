@@ -24,7 +24,7 @@
       "id": "github-changelog",
       "label": "GitHub Changelog",
       "kind": "rss",
-      "url": "https://github.blog/changelog/feed/",
+      "url": "https://blog.github.com/changelog/feed/",
       "baselineReviewedThrough": "2026-01-01T00:00:00.000Z",
       "deployments": ["ghec", "ghe.com", "ghes"]
     },
