@@ -132,6 +132,30 @@ export interface PlanIntent {
   operationalCapacity: IntentLevel
 }
 
+export type ManagedSettingsValue =
+  | string
+  | number
+  | boolean
+  | ManagedSettingsValue[]
+  | { [key: string]: ManagedSettingsValue }
+
+export interface ManagedSettingsAssignment {
+  /** Dotted key path in the managed-settings.json document, for example `features.computerUse`. */
+  path: string
+  value: ManagedSettingsValue
+}
+
+/**
+ * How one catalog choice carries into a Copilot managed-settings.json draft.
+ * `set` writes plain values, `unmanaged` intentionally omits the keys so users keep
+ * control, and `needs-input` names a key whose values the administrator must supply
+ * in the builder (for example an MCP allowlist).
+ */
+export type ManagedSettingsOutcome =
+  | { kind: "set"; assignments: ManagedSettingsAssignment[] }
+  | { kind: "unmanaged"; note: string }
+  | { kind: "needs-input"; path: string; note: string }
+
 export interface Setting {
   id: string
   domain: Domain
@@ -152,6 +176,8 @@ export interface Setting {
   foundational?: boolean
   postureWeight?: 0 | 1 | 2 | 3
   effortByChoice?: Record<string, number>
+  /** Keyed by choice ID; when present, every choice must have an outcome. */
+  managedSettings?: Record<string, ManagedSettingsOutcome>
   rolloutBand: "Low" | "Moderate" | "High"
   ongoingBand: "Low" | "Moderate" | "High"
   sources: Source[]

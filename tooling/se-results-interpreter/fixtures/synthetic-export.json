@@ -131,10 +131,10 @@
     "security-rollout"
   ],
   "summary": {
-    "catalogDecisionCount": 31,
+    "catalogDecisionCount": 35,
     "applicableDecisionCount": 18,
     "applicableEditableDecisionCount": 16,
-    "excludedDecisionCount": 13,
+    "excludedDecisionCount": 17,
     "reviewedDecisionCount": 15,
     "derivedDecisionCount": 2,
     "unreviewedDecisionCount": 1,
@@ -155,7 +155,7 @@
     },
     {
       "code": "default-no-exclusions",
-      "message": "13 catalog decisions are excluded by the resolved capability model. Exclusion is a default-no planning result, not live product or tenant validation.",
+      "message": "17 catalog decisions are excluded by the resolved capability model. Exclusion is a default-no planning result, not live product or tenant validation.",
       "decisionIds": [
         "code-quality-targeting",
         "code-quality-setup-findings",
@@ -166,6 +166,10 @@
         "copilot-content-exclusion",
         "copilot-model-policy",
         "copilot-usage-metrics",
+        "copilot-agent-bypass-mode",
+        "copilot-computer-use",
+        "copilot-browser-use",
+        "copilot-local-sandbox",
         "cost-center-mapping",
         "cculb",
         "included-usage-cap",
@@ -1564,6 +1568,86 @@
       }
     },
     {
+      "id": "copilot-agent-bypass-mode",
+      "domain": "Copilot governance",
+      "title": "Agent bypass (allow-all) mode",
+      "applicability": {
+        "status": "excluded",
+        "reason": "Excluded by catalog availability: requires at least one of `copilot-business`, `copilot-enterprise`.",
+        "requirements": {
+          "allOf": [],
+          "anyOf": [
+            "copilot-business",
+            "copilot-enterprise"
+          ],
+          "noneOf": [],
+          "missingAllOf": [],
+          "anyOfSatisfied": false,
+          "presentNoneOf": []
+        }
+      }
+    },
+    {
+      "id": "copilot-computer-use",
+      "domain": "Copilot governance",
+      "title": "Computer use",
+      "applicability": {
+        "status": "excluded",
+        "reason": "Excluded by catalog availability: requires at least one of `copilot-business`, `copilot-enterprise`.",
+        "requirements": {
+          "allOf": [],
+          "anyOf": [
+            "copilot-business",
+            "copilot-enterprise"
+          ],
+          "noneOf": [],
+          "missingAllOf": [],
+          "anyOfSatisfied": false,
+          "presentNoneOf": []
+        }
+      }
+    },
+    {
+      "id": "copilot-browser-use",
+      "domain": "Copilot governance",
+      "title": "Browser use",
+      "applicability": {
+        "status": "excluded",
+        "reason": "Excluded by catalog availability: requires at least one of `copilot-business`, `copilot-enterprise`.",
+        "requirements": {
+          "allOf": [],
+          "anyOf": [
+            "copilot-business",
+            "copilot-enterprise"
+          ],
+          "noneOf": [],
+          "missingAllOf": [],
+          "anyOfSatisfied": false,
+          "presentNoneOf": []
+        }
+      }
+    },
+    {
+      "id": "copilot-local-sandbox",
+      "domain": "Copilot governance",
+      "title": "Local agent sandbox",
+      "applicability": {
+        "status": "excluded",
+        "reason": "Excluded by catalog availability: requires at least one of `copilot-business`, `copilot-enterprise`.",
+        "requirements": {
+          "allOf": [],
+          "anyOf": [
+            "copilot-business",
+            "copilot-enterprise"
+          ],
+          "noneOf": [],
+          "missingAllOf": [],
+          "anyOfSatisfied": false,
+          "presentNoneOf": []
+        }
+      }
+    },
+    {
       "id": "cost-center-mapping",
       "domain": "Copilot cost controls",
       "title": "Copilot cost center mapping",
@@ -1643,5 +1727,17 @@
         }
       }
     }
-  ]
+  ],
+  "managedSettingsHandoff": {
+    "purpose": "Draft Copilot managed-settings.json content for administrator review. Not applied and not observed tenant state.",
+    "availability": {
+      "status": "unsupported-deployment",
+      "reason": "GitHub Enterprise Server does not support Copilot managed settings. Policies and managed settings for Copilot on GHES are configured on the companion GitHub.com or GHE.com enterprise account.",
+      "docsUrl": "https://docs.github.com/en/enterprise-server@3.23/copilot/copilot-on-ghes/about-copilot-on-ghes"
+    },
+    "draft": {},
+    "isEmpty": true,
+    "items": [],
+    "configuredElsewhere": []
+  }
 }

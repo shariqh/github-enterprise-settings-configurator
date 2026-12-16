@@ -248,6 +248,23 @@ describe("catalog domain coverage", () => {
     }
   })
 
+  it("maps every choice of a managed-settings decision and never writes one key from two decisions", () => {
+    const paths: string[] = []
+    for (const setting of catalog.filter((entry) => entry.managedSettings)) {
+      expect(setting.domain, setting.id).toBe("Copilot governance")
+      expect(Object.keys(setting.managedSettings ?? {}).sort(), setting.id)
+        .toEqual(setting.choices.map((choice) => choice.id).sort())
+      const settingPaths = new Set(Object.values(setting.managedSettings ?? {}).flatMap((outcome) =>
+        outcome.kind === "set" ? outcome.assignments.map((assignment) => assignment.path)
+          : outcome.kind === "needs-input" ? [outcome.path] : []))
+      paths.push(...settingPaths)
+    }
+    for (const path of paths) {
+      const clashes = paths.filter((other) => other === path || other.startsWith(`${path}.`) || path.startsWith(`${other}.`))
+      expect(clashes, path).toEqual([path])
+    }
+  })
+
   it("gates every Code quality setting on the code-quality capability", () => {
     for (const setting of catalog.filter((entry) => entry.domain === "Code quality")) {
       expect(setting.availability?.allOf, setting.id).toContain("code-quality")
