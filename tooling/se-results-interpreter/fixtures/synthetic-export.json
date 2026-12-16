@@ -754,7 +754,7 @@
       },
       "rationale": "A default ruleset gives new repositories an intentional merge control from creation.",
       "tradeoff": "Required checks need reliable CI ownership or they become delivery friction.",
-      "prerequisites": "Named code owners, reliable checks, and an exception process.",
+      "prerequisites": "Named code owners, reliable checks, an exception process, and a plan to convert existing branch protection rules to rulesets.",
       "consequences": "Overly broad enforcement can block emergency changes without bypass governance.",
       "scope": "Organization and repositories",
       "role": "Organization owner / repository administrator",
@@ -767,6 +767,11 @@
           "label": "About rulesets",
           "tier": "GitHub Docs · mechanics",
           "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets"
+        },
+        {
+          "label": "Converting branch protections to rulesets",
+          "tier": "GitHub Docs · mechanics",
+          "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/converting-branch-protections-to-rulesets"
         },
         {
           "label": "ruleset-recipes",
@@ -869,11 +874,11 @@
       },
       "rationale": "A visible coverage plan makes Secret Protection rollout ownership and exceptions explicit, independent of Code Security.",
       "tradeoff": "Broad defaults create alert and remediation demand that must be staffed.",
-      "prerequisites": "Repository inventory, service ownership, and a triage operating model.",
-      "consequences": "Opt-in delivery can leave critical repositories without expected secret-scanning coverage.",
+      "prerequisites": "Repository inventory, service ownership, a triage operating model, and a decision on whether enterprise configurations are enforced.",
+      "consequences": "Opt-in delivery can leave critical repositories without expected secret-scanning coverage; an unenforced configuration can be overridden by organization or repository owners.",
       "scope": "Enterprise or organization",
       "role": "Security manager / organization owner",
-      "applyMethod": "Security configurations and rollout tracking",
+      "applyMethod": "Security configurations, optional enterprise enforcement, and rollout tracking",
       "influence": "Protective",
       "rolloutBand": "High",
       "ongoingBand": "High",
@@ -882,6 +887,11 @@
           "label": "Security configurations",
           "tier": "GitHub Docs · mechanics",
           "url": "https://docs.github.com/en/code-security/how-tos/secure-at-scale/configure-organization-security/establish-complete-coverage/apply-custom-configuration"
+        },
+        {
+          "label": "Enforcing enterprise security configurations",
+          "tier": "GitHub Docs · mechanics",
+          "url": "https://docs.github.com/en/enterprise-cloud@latest/code-security/how-tos/secure-at-scale/configure-organization-security/establish-complete-coverage"
         },
         {
           "label": "GitHub Well-Architected",
@@ -925,7 +935,7 @@
       "rationale": "Preventing likely secrets at commit time reduces downstream exposure response work.",
       "tradeoff": "Developers need a documented bypass and false-positive support route.",
       "prerequisites": "Secret response owner, developer communication, and bypass audit review.",
-      "consequences": "Scan-only detects a secret after it may already be in history.",
+      "consequences": "Scan-only detects a secret after it may already be in history; a ruleset rule that requires secret scanning alerts to be resolved (public preview) can also block merges for secret types push protection does not cover.",
       "scope": "Organization and repositories",
       "role": "Security manager",
       "applyMethod": "Code security settings and security configuration",
@@ -937,6 +947,11 @@
           "label": "Push protection",
           "tier": "GitHub Docs · mechanics",
           "url": "https://docs.github.com/en/code-security/how-tos/secure-your-secrets/work-with-leak-prevention/push-protection-on-the-command-line"
+        },
+        {
+          "label": "About rulesets",
+          "tier": "GitHub Docs · mechanics",
+          "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets"
         },
         {
           "label": "GitHub Well-Architected",
@@ -979,11 +994,11 @@
       },
       "rationale": "A visible coverage plan makes Code Security rollout ownership and exceptions explicit, independent of Secret Protection.",
       "tradeoff": "Broad defaults create alert and remediation demand that must be staffed.",
-      "prerequisites": "Repository inventory, service ownership, and a triage operating model.",
-      "consequences": "Opt-in delivery can leave critical repositories without expected code-scanning coverage.",
+      "prerequisites": "Repository inventory, service ownership, a triage operating model, and a decision on whether enterprise configurations are enforced.",
+      "consequences": "Opt-in delivery can leave critical repositories without expected code-scanning coverage; an unenforced configuration can be overridden by organization or repository owners.",
       "scope": "Enterprise or organization",
       "role": "Security manager / organization owner",
-      "applyMethod": "Security configurations and rollout tracking",
+      "applyMethod": "Security configurations, optional enterprise enforcement, and rollout tracking",
       "influence": "Protective",
       "rolloutBand": "High",
       "ongoingBand": "High",
@@ -992,6 +1007,11 @@
           "label": "Security configurations",
           "tier": "GitHub Docs · mechanics",
           "url": "https://docs.github.com/en/code-security/how-tos/secure-at-scale/configure-organization-security/establish-complete-coverage/apply-custom-configuration"
+        },
+        {
+          "label": "Enforcing enterprise security configurations",
+          "tier": "GitHub Docs · mechanics",
+          "url": "https://docs.github.com/en/enterprise-cloud@latest/code-security/how-tos/secure-at-scale/configure-organization-security/establish-complete-coverage"
         },
         {
           "label": "GitHub Well-Architected",
@@ -1086,7 +1106,7 @@
       "rationale": "Dependency visibility without ownership and updates yields an unmanaged alert backlog. This baseline stays available regardless of paid Secret Protection or Code Security licensing.",
       "tradeoff": "Automated updates require CI health and dependable ownership.",
       "prerequisites": "Dependency owners, tested CI, and severity routing.",
-      "consequences": "Unmanaged Dependabot alerts can become noisy and lose urgency.",
+      "consequences": "Unmanaged Dependabot alerts can become noisy and lose urgency; on GitHub.com and GHE.com, alerts pause on repositories with no activity for a year unless an enforced security configuration or enterprise policy keeps them on.",
       "scope": "Organization and repositories",
       "role": "Security manager / repository administrator",
       "applyMethod": "Code security and repository Dependabot settings",
