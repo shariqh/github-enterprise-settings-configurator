@@ -25,14 +25,14 @@
     "GitHub Enterprise Server recommendations target the latest generally available release; confirm the deployed release before implementation."
   ],
   "catalog": {
-    "catalogVersion": "2026.08.07",
-    "lastVerifiedAt": "2026-08-07",
-    "changelogReviewedThrough": "2026-08-07",
+    "catalogVersion": "2026.12.16",
+    "lastVerifiedAt": "2026-12-16",
+    "changelogReviewedThrough": "2026-12-16",
     "evidenceLedgerPath": "docs/catalog-audit-2026.md",
     "documentationBaseline": {
-      "enterpriseCloud": "latest as of 2026-08-07",
+      "enterpriseCloud": "latest as of 2026-12-16",
       "enterpriseServerTarget": "latest generally available release",
-      "enterpriseServer": "3.21.4",
+      "enterpriseServer": "3.23.0",
       "restApi": "2026-03-10"
     }
   },
@@ -491,17 +491,17 @@
         {
           "label": "Using CAS for GitHub Enterprise Server",
           "tier": "GitHub Docs · mechanics",
-          "url": "https://docs.github.com/en/enterprise-server@3.21/admin/managing-iam/using-cas-for-enterprise-iam/using-cas"
+          "url": "https://docs.github.com/en/enterprise-server@3.23/admin/managing-iam/using-cas-for-enterprise-iam/using-cas"
         },
         {
           "label": "Using LDAP for GitHub Enterprise Server",
           "tier": "GitHub Docs · mechanics",
-          "url": "https://docs.github.com/en/enterprise-server@3.21/admin/managing-iam/using-ldap-for-enterprise-iam/using-ldap"
+          "url": "https://docs.github.com/en/enterprise-server@3.23/admin/managing-iam/using-ldap-for-enterprise-iam/using-ldap"
         },
         {
           "label": "SCIM provisioning on GitHub Enterprise Server (public preview)",
           "tier": "GitHub Docs · mechanics",
-          "url": "https://docs.github.com/en/enterprise-server@3.21/admin/managing-iam/provisioning-user-accounts-with-scim/user-provisioning-with-scim-on-ghes"
+          "url": "https://docs.github.com/en/enterprise-server@3.23/admin/managing-iam/provisioning-user-accounts-with-scim/user-provisioning-with-scim-on-ghes"
         }
       ]
     },

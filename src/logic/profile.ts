@@ -143,7 +143,7 @@ export function transitionProfile(
       profile.licensedProducts.copilot = "none"
       notices.push({
         code: "ghes-copilot-reset",
-        message: `Copilot was removed because it is not available for ${deploymentLabels.ghes}.`,
+        message: `Copilot was removed because Copilot licenses and policies for ${deploymentLabels.ghes} are managed on a companion GitHub.com or GHE.com enterprise account.`,
       })
     }
     if (profile.licensedProducts.codeQuality !== "unlicensed") {

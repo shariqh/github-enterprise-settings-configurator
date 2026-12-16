@@ -145,6 +145,21 @@ All rows above were reviewed on **2026-08-07**.
 | 2026-07-02 | [Cost-center AI-credit pools](https://github.blog/changelog/2026-07-02-cost-centers-now-support-included-usage-caps) | Correct `included-usage-cap` terminology and mechanics. |
 | 2026-07-20 | [Code Quality GA](https://github.blog/changelog/2026-07-20-github-code-quality-is-now-generally-available) | Explicit GHEC/Team support and GHES exclusion; GHE.com remains not documented. |
 
+## 2026-12 product-watch review
+
+On **2026-12-16** every open `product-watch:review` issue (246, filed
+2026-08-08 to 2026-12-16) was triaged against the catalog. Most were closed as
+no impact with a one-line reason on each issue: GHES patch and release-candidate
+notes, CodeQL versions, Copilot model availability, client release notes,
+runner images, secret scanning detectors and usage-metrics API additions. The
+rows below record the entries that changed catalog facts.
+
+| Date | Entry | Disposition |
+| --- | --- | --- |
+| 2026-09-08 | [GHES 3.22 GA](https://github.blog/changelog/2026-09-08-github-enterprise-server-3-22-is-now-generally-available) | Superseded by 3.23 below. |
+| 2026-12-15 | [GHES 3.23 GA](https://github.blog/changelog/2026-12-15-github-enterprise-server-3-23-ga/) | The documentation baseline moves to GHES 3.23.0 ([all releases](https://docs.github.com/en/enterprise-server@3.23/admin/all-releases)) and the GHES identity sources move to 3.23 pages. SCIM on GHES, Code Quality (no GHES 3.23 docs), and the GHES identity matrix are unchanged from 3.21. |
+| 2026-12-15 | [About Copilot on GHES](https://docs.github.com/en/enterprise-server@3.23/copilot/copilot-on-ghes/about-copilot-on-ghes) | Copilot licenses and policies for GHES are assigned and configured on a companion GitHub.com or GHE.com enterprise account, so a GHES profile still excludes Copilot. Profile messages now say this instead of "not available". Copilot CLI with an instance model provider for air-gapped GHES is GA in 3.23 but needs no Copilot license and has no catalog decision. |
+
 ## Open verification items
 
 - Obtain an explicit GitHub source or authorized tenant confirmation for Code

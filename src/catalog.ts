@@ -168,9 +168,9 @@ export const catalog: Setting[] = [
       docs("SAML SSO for enterprise", "https://docs.github.com/en/enterprise-cloud@latest/admin/managing-iam/using-saml-for-enterprise-iam/configuring-saml-single-sign-on-for-your-enterprise"),
       docs("SCIM provisioning", "https://docs.github.com/en/enterprise-cloud@latest/admin/managing-iam/provisioning-user-accounts-with-scim/configuring-scim-provisioning-for-users"),
       docs("Enterprise Managed Users", "https://docs.github.com/en/enterprise-cloud@latest/admin/concepts/identity-and-access-management/enterprise-managed-users"),
-      docs("Using CAS for GitHub Enterprise Server", "https://docs.github.com/en/enterprise-server@3.21/admin/managing-iam/using-cas-for-enterprise-iam/using-cas"),
-      docs("Using LDAP for GitHub Enterprise Server", "https://docs.github.com/en/enterprise-server@3.21/admin/managing-iam/using-ldap-for-enterprise-iam/using-ldap"),
-      docs("SCIM provisioning on GitHub Enterprise Server (public preview)", "https://docs.github.com/en/enterprise-server@3.21/admin/managing-iam/provisioning-user-accounts-with-scim/user-provisioning-with-scim-on-ghes"),
+      docs("Using CAS for GitHub Enterprise Server", "https://docs.github.com/en/enterprise-server@3.23/admin/managing-iam/using-cas-for-enterprise-iam/using-cas"),
+      docs("Using LDAP for GitHub Enterprise Server", "https://docs.github.com/en/enterprise-server@3.23/admin/managing-iam/using-ldap-for-enterprise-iam/using-ldap"),
+      docs("SCIM provisioning on GitHub Enterprise Server (public preview)", "https://docs.github.com/en/enterprise-server@3.23/admin/managing-iam/provisioning-user-accounts-with-scim/user-provisioning-with-scim-on-ghes"),
     ],
   },
   {
