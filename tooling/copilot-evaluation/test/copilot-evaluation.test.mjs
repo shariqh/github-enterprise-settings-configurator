@@ -613,6 +613,7 @@ test("workflow source permits only managed-issue comments as a write output", as
   assert.match(source, /github\.event\.workflow_run\.conclusion == 'success'/);
   assert.match(source, /workflow_dispatch:/);
   assert.match(source, /engine:[\s\S]*id: copilot/);
+  assert.match(source, /engine:[\s\S]*copilot-sdk: true/);
   assert.equal(source.includes("copilot-requests: write"), false);
   assert.match(source, /max-ai-credits:\s*100/);
   assert.match(source, /comment-managed-product-watch:[\s\S]*issues: write/);
@@ -625,10 +626,10 @@ test("workflow source permits only managed-issue comments as a write output", as
   assert.match(source, /timeout 9m node tooling\/copilot-evaluation\/apply-comments\.mjs/);
   assert.match(source, /Persist exact evaluation selection/);
   assert.match(source, /Restore exact evaluation selection/);
-  assert.match(source, /actions\/setup-node@820762786026740c76f36085b0efc47a31fe5020/);
+  assert.match(source, /actions\/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1/);
   assert.match(source, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
-  assert.match(source, /actions\/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a/);
-  assert.match(source, /actions\/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c/);
+  assert.match(source, /actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9/);
+  assert.match(source, /actions\/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333/);
   for (const match of source.matchAll(/uses:\s+([^@\s]+)@([^\s#]+)/g)) {
     assert.match(match[2], /^[a-f0-9]{40}$/, `mutable source action: ${match[0]}`);
   }
@@ -679,7 +680,7 @@ test("compiled lock preserves least privilege and pinned dependencies", async ()
     "utf8",
   );
 
-  assert.match(lock, /^# gh-aw-metadata: .*"compiler_version":"v0\.85\.4"/);
+  assert.match(lock, /^# gh-aw-metadata: .*"compiler_version":"v0\.91\.7"/);
   assert.match(lock, /^# gh-aw-manifest: .*"actions":\[/m);
   assert.doesNotMatch(lock, /^\s+copilot-requests:\s+write\s*$/m);
   assert.match(lock, /name: Validate COPILOT_GITHUB_TOKEN secret/);
