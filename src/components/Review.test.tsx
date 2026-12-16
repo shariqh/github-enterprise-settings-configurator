@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { defaultIntent } from "../logic/intent"
+import { buildManagedSettingsHandoff } from "../logic/managedSettingsHandoff"
 import { defaultProfile } from "../logic/profile"
 import { buildPlanReviewAnalysis } from "../logic/readiness"
 import { getRecommendedSettings } from "../logic/recommendations"
@@ -83,8 +84,10 @@ const renderReview = (
   <Review
     analysis={buildPlanReviewAnalysis(currentPlan, settings, reviewedSettingIds)}
     intent={defaultIntent}
+    managedSettings={buildManagedSettingsHandoff(currentPlan, settings, reviewedSettingIds)}
     onCancelDraftExport={() => undefined}
     onConfirmDraftExport={() => undefined}
+    onDownloadManagedSettings={() => undefined}
     onOpenDomain={() => undefined}
     onRequestExport={() => undefined}
     pendingDraftExport={pendingDraftExport}
@@ -220,5 +223,49 @@ describe("Review customer outcome and next-step story", () => {
 
     expect(html).toContain("Phase or pilot high-effort work")
     expect(html).toContain("not weak security")
+  })
+})
+
+describe("Review Copilot managed-settings draft", () => {
+  const copilotPlan = (deployment: Plan["profile"]["deployment"] = "dotcom"): Plan => ({
+    ...plan(),
+    profile: {
+      ...defaultProfile,
+      deployment,
+      accountModel: deployment === "ghes" ? "instance" : defaultProfile.accountModel,
+      licensedProducts: { ...defaultProfile.licensedProducts, copilot: "business" },
+    },
+  })
+
+  it("previews reviewed values, lists unreviewed ones as not written, and enables the download", () => {
+    const currentPlan = copilotPlan()
+    const settings = getRecommendedSettings(currentPlan)
+    const html = renderReview(currentPlan, settings, ["copilot-computer-use"])
+
+    expect(html).toContain("Copilot managed-settings draft")
+    expect(html).toContain("features.computerUse = false")
+    expect(html).toContain("Awaiting review (not written)")
+    expect(html).toContain("Configured elsewhere")
+    expect(html).toContain("&quot;computerUse&quot;: false")
+    expect(html).not.toContain("&quot;browserUse&quot;")
+    expect(html).toContain("Draft for administrator review. Not applied, not observed tenant state.")
+    expect(html).toMatch(/<button[^>]*class="button button--secondary"(?![^>]*disabled)[^>]*>Download draft managed-settings.json/)
+  })
+
+  it("disables the download when no reviewed decision writes a managed setting", () => {
+    const currentPlan = copilotPlan()
+    const html = renderReview(currentPlan, getRecommendedSettings(currentPlan), [])
+
+    expect(html).toContain("No reviewed decision writes a managed setting yet")
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Download draft managed-settings.json/)
+  })
+
+  it("shows GHES as unsupported with a docs link rather than hiding the section", () => {
+    const currentPlan = copilotPlan("ghes")
+    const html = renderReview(currentPlan, getRecommendedSettings(currentPlan))
+
+    expect(html).toContain("GitHub Enterprise Server does not support Copilot managed settings")
+    expect(html).toContain("enterprise-server@3.23/copilot/copilot-on-ghes/about-copilot-on-ghes")
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Download draft managed-settings.json/)
   })
 })

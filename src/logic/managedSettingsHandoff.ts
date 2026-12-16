@@ -152,3 +152,66 @@ export const buildManagedSettingsHandoff = (
     configuredElsewhere,
   }
 }
+
+export const MANAGED_SETTINGS_FILENAME = "managed-settings.json"
+
+export const serializeManagedSettingsDraft = (handoff: ManagedSettingsHandoff): string =>
+  `${JSON.stringify(handoff.draft, null, 2)}\n`
+
+export const canDownloadManagedSettings = (handoff: ManagedSettingsHandoff): boolean =>
+  handoff.availability.status === "available" && !handoff.isEmpty
+
+export const formatAssignment = (assignment: ManagedSettingsAssignment): string =>
+  `${assignment.path} = ${JSON.stringify(assignment.value)}`
+
+const markdownItems = (items: ManagedSettingsItem[], detail: (item: ManagedSettingsItem) => string): string[] =>
+  items.length === 0
+    ? ["- None."]
+    : items.map((item) => `- **${item.title}** (\`${item.settingId}\`): ${item.choiceLabel}. ${detail(item)}`)
+
+/** Markdown section mirroring the Review preview; it reuses the same handoff calculation. */
+export const buildManagedSettingsMarkdown = (handoff: ManagedSettingsHandoff): string[] => {
+  const heading = [
+    "## Copilot managed-settings draft",
+    "",
+    "Draft `managed-settings.json` content for administrator review. It is not applied and is not observed tenant state.",
+    `Key reference: ${MANAGED_SETTINGS_REFERENCE_URL}`,
+    "",
+  ]
+  const { availability } = handoff
+  if (availability.status === "unsupported-deployment") {
+    return [...heading, `- Not available: ${availability.reason}`, `- Source: ${availability.docsUrl}`, ""]
+  }
+  if (availability.status === "no-copilot") {
+    return [...heading, `- Not available: ${availability.reason}`, ""]
+  }
+
+  const byStatus = (status: ManagedSettingsItemStatus) => handoff.items.filter((item) => item.status === status)
+  return [
+    ...heading,
+    `- Delivery: ${availability.deliveryNote} Deployment guide: ${MANAGED_SETTINGS_DEPLOY_URL}`,
+    "",
+    "### Written to the draft",
+    ...markdownItems(byStatus("mapped"), (item) => item.assignments.map((assignment) => `\`${formatAssignment(assignment)}\``).join(", ")),
+    "",
+    "### Left to users (keys omitted)",
+    ...markdownItems(byStatus("unmanaged-by-choice"), (item) => item.note ?? ""),
+    "",
+    "### Needs values in the builder",
+    ...markdownItems(byStatus("needs-builder-input"), (item) => `${item.path ? `\`${item.path}\`: ` : ""}${item.note ?? ""}`),
+    "",
+    "### Awaiting review (not written)",
+    ...markdownItems(byStatus("awaiting-review"), () => "Review this decision before it can be written."),
+    "",
+    "### Configured elsewhere",
+    ...(handoff.configuredElsewhere.length === 0
+      ? ["- None."]
+      : handoff.configuredElsewhere.map((item) => `- **${item.title}** (\`${item.settingId}\`): ${item.applyMethod}`)),
+    "",
+    "### Draft file",
+    ...(handoff.isEmpty
+      ? ["No reviewed decision writes a managed setting yet, so there is no draft file."]
+      : ["```json", serializeManagedSettingsDraft(handoff).trimEnd(), "```"]),
+    "",
+  ]
+}

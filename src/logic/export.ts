@@ -9,7 +9,7 @@ import {
 } from "./readiness"
 import type { ExcludedDecision } from "./readiness"
 import { buildDomainProfiles } from "./scoring"
-import { buildManagedSettingsHandoff } from "./managedSettingsHandoff"
+import { buildManagedSettingsHandoff, buildManagedSettingsMarkdown } from "./managedSettingsHandoff"
 import {
   accountModelLabels,
   authenticationLabels,
@@ -310,6 +310,7 @@ export const buildMarkdown = (
     "Work within each domain in the existing catalog order. Priorities and planning intent tune desired values; they do not assert hidden technical dependencies.",
     "",
     ...(checklistLines.length > 0 ? checklistLines : ["No applicable decisions were generated.", ""]),
+    ...buildManagedSettingsMarkdown(buildManagedSettingsHandoff(plan, settings, analysis.reviewedSettingIds)),
     "## Excluded / not applicable catalog decisions",
     "These items are shown for traceability and remain outside the implementation checklist. Exclusion does not establish live product availability or tenant state.",
     "",

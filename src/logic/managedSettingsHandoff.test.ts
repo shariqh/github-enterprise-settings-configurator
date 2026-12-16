@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { catalog } from "../catalog"
-import { exportObject } from "./export"
+import { buildMarkdown, exportObject } from "./export"
 import { defaultIntent } from "./intent"
-import { buildManagedSettingsHandoff } from "./managedSettingsHandoff"
+import {
+  buildManagedSettingsHandoff,
+  canDownloadManagedSettings,
+  serializeManagedSettingsDraft,
+} from "./managedSettingsHandoff"
 import { defaultProfile } from "./profile"
 import { getRecommendedSettings } from "./recommendations"
 import type { Plan, Profile } from "../types"
@@ -97,5 +101,35 @@ describe("managed-settings handoff", () => {
 
     expect(result.managedSettingsHandoff.draft).toEqual({ features: { browserUse: false } })
     expect(result.managedSettingsHandoff.purpose).toContain("Not applied")
+  })
+
+  it("serializes a downloadable draft only for supported, non-empty handoffs", () => {
+    const handoff = handoffFor(copilotPlan())
+    expect(canDownloadManagedSettings(handoff)).toBe(true)
+    expect(JSON.parse(serializeManagedSettingsDraft(handoff))).toEqual(handoff.draft)
+
+    const unreviewed = handoffFor(copilotPlan(), [])
+    expect(unreviewed.isEmpty).toBe(true)
+    expect(canDownloadManagedSettings(unreviewed)).toBe(false)
+  })
+
+  it("adds a Markdown section that keeps awaiting-review decisions out of the draft file", () => {
+    const plan = copilotPlan()
+    const markdown = buildMarkdown(plan, getRecommendedSettings(plan), ["copilot-computer-use"])
+    const section = markdown.slice(markdown.indexOf("## Copilot managed-settings draft"), markdown.indexOf("## Excluded"))
+
+    expect(section).toContain("not applied and is not observed tenant state")
+    expect(section).toContain("`features.computerUse = false`")
+    expect(section).toMatch(/### Awaiting review \(not written\)\n- \*\*.+copilot-browser-use/s)
+    expect(section).toContain('"computerUse": false')
+    expect(section).not.toContain('"browserUse"')
+  })
+
+  it("explains in Markdown why GHES has no draft", () => {
+    const plan: Plan = { ...copilotPlan(), profile: { ...defaultProfile, deployment: "ghes", accountModel: "instance" } }
+    const markdown = buildMarkdown(plan, getRecommendedSettings(plan))
+
+    expect(markdown).toContain("- Not available: GitHub Enterprise Server does not support Copilot managed settings.")
+    expect(markdown).toContain("enterprise-server@3.23/copilot/copilot-on-ghes")
   })
 })
