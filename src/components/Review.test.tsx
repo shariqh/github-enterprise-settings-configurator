@@ -240,12 +240,15 @@ describe("Review Copilot managed-settings draft", () => {
   it("previews reviewed values, lists unreviewed ones as not written, and enables the download", () => {
     const currentPlan = copilotPlan()
     const settings = getRecommendedSettings(currentPlan)
-    const html = renderReview(currentPlan, settings, ["copilot-computer-use"])
+    const html = renderReview(currentPlan, settings, ["copilot-computer-use", "copilot-mcp-server-posture"])
 
     expect(html).toContain("Copilot managed-settings draft")
     expect(html).toContain("features.computerUse = false")
     expect(html).toContain("Awaiting review (not written)")
     expect(html).toContain("Configured elsewhere")
+    expect(html).toContain("Needs values in the builder")
+    expect(html).toContain("allowedMcpServers: Add serverUrl")
+    expect(html).not.toContain("&quot;allowedMcpServers&quot;")
     expect(html).toContain("&quot;computerUse&quot;: false")
     expect(html).not.toContain("&quot;browserUse&quot;")
     expect(html).toContain("Draft for administrator review. Not applied, not observed tenant state.")

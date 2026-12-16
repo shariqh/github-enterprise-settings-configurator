@@ -145,13 +145,21 @@
     {
       "id": "copilot-governance",
       "label": "Copilot governance",
-      "keywords": ["github copilot", "copilot policy", "copilot usage metrics", "content exclusion", "model policy", "public code"],
+      "keywords": ["github copilot", "copilot policy", "copilot usage metrics", "content exclusion", "model policy", "public code", "managed settings"],
       "settings": [
         {"id": "copilot-license-topology", "keywords": ["copilot business", "copilot enterprise", "license assignment"]},
         {"id": "copilot-public-code", "keywords": ["public code", "code matching"]},
         {"id": "copilot-content-exclusion", "keywords": ["content exclusion"]},
         {"id": "copilot-model-policy", "keywords": ["model policy", "model availability", "model retirement"]},
-        {"id": "copilot-usage-metrics", "keywords": ["usage metrics", "metrics api", "copilot metrics"]}
+        {"id": "copilot-usage-metrics", "keywords": ["usage metrics", "metrics api", "copilot metrics"]},
+        {"id": "copilot-agent-bypass-mode", "keywords": ["managed settings", "bypass mode", "disableBypassPermissionsMode", "allow-all"]},
+        {"id": "copilot-computer-use", "keywords": ["computer use", "features.computerUse"]},
+        {"id": "copilot-browser-use", "keywords": ["browser use", "features.browserUse"]},
+        {"id": "copilot-local-sandbox", "keywords": ["agent sandbox", "local sandbox", "managed settings sandbox"]},
+        {"id": "copilot-assisted-permissions", "keywords": ["assisted permissions", "disableAssistedPermissionsMode", "safety review"]},
+        {"id": "copilot-mcp-server-posture", "keywords": ["allowedMcpServers", "deniedMcpServers", "mcp allowlist"]},
+        {"id": "copilot-plugin-marketplaces", "keywords": ["strictKnownMarketplaces", "plugin marketplace", "plugin standards"]},
+        {"id": "copilot-managed-settings-refresh", "keywords": ["forceRemoteSettingsRefresh", "server-managed settings"]}
       ]
     },
     {
