@@ -1,3 +1,4 @@
+import { governanceLesson } from "../governanceTraining"
 import {
   MANAGED_SETTINGS_BUILDER_REPO_URL,
   MANAGED_SETTINGS_DEPLOY_URL,
@@ -37,6 +38,8 @@ const groups: { status: ManagedSettingsItemStatus; title: string; detail: (item:
   },
 ]
 
+const training = governanceLesson("managedSettings")
+
 export function ManagedSettingsPanel({ handoff, onDownload }: ManagedSettingsPanelProps) {
   const { availability } = handoff
   const downloadable = canDownloadManagedSettings(handoff)
@@ -69,6 +72,7 @@ export function ManagedSettingsPanel({ handoff, onDownload }: ManagedSettingsPan
             {availability.deliveryNote}{" "}
             <a href={MANAGED_SETTINGS_DEPLOY_URL} rel="noreferrer" target="_blank">Deployment guide</a>
           </p>
+          <p>Learn more (community training): <a href={training.url} rel="noreferrer" target="_blank">{training.label}</a></p>
           {groups.map((group) => {
             const items = handoff.items.filter((item) => item.status === group.status)
             if (items.length === 0) return null

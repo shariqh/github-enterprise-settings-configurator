@@ -201,6 +201,16 @@ describe("exportObject", () => {
 })
 
 describe("buildMarkdown", () => {
+  it("adds community training separately from product sources for mapped decisions only", () => {
+    const mapped = recommendedFor(baseSetting({ id: "copilot-content-exclusion" }), "strong")
+    const unmapped = recommendedFor(baseSetting(), "strong")
+    const markdown = buildMarkdown(basePlan(), [mapped, unmapped])
+
+    expect(markdown).toContain("Authoritative product sources: [GitHub Docs]")
+    expect(markdown).toMatch(/Learn more \(community training\): \[Content and suggestion controls\]\(https:\/\/github\.com\/beardofedu\/awesome-copilot-governance\/blob\/[0-9a-f]{40}\/docs\/sections\/content-controls\.md\)/)
+    expect(markdown.match(/Learn more \(community training\)/g)).toHaveLength(1)
+  })
+
   it("stays finite/well-formed for zero settings", () => {
     const markdown = buildMarkdown(basePlan(), [])
     expect(markdown).toContain("# GitHub Enterprise final desired-state handoff")
