@@ -5,6 +5,8 @@ A public, static React + TypeScript decision assistant that turns fragmented Git
 Published at
 [shariqh.github.io/github-enterprise-settings-configurator](https://shariqh.github.io/github-enterprise-settings-configurator/).
 
+See the [architecture and integration workflow](docs/architecture.md) for what ships today and what is planned next.
+
 ## Scope
 
 - Target profiles for GitHub Enterprise Cloud, GitHub Enterprise Cloud with Data Residency, or GitHub Enterprise Server with deployment-aware account, authentication, and provisioning choices.
