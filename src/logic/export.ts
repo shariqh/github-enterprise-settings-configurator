@@ -9,6 +9,7 @@ import {
 } from "./readiness"
 import type { ExcludedDecision } from "./readiness"
 import { buildDomainProfiles } from "./scoring"
+import { buildManagedSettingsHandoff } from "./managedSettingsHandoff"
 import {
   accountModelLabels,
   authenticationLabels,
@@ -182,6 +183,10 @@ export const exportObject = (
     })),
     settings: decisions,
     excludedDecisions: analysis.excludedDecisions,
+    managedSettingsHandoff: {
+      purpose: "Draft Copilot managed-settings.json content for administrator review. Not applied and not observed tenant state.",
+      ...buildManagedSettingsHandoff(plan, settings, analysis.reviewedSettingIds),
+    },
   }
 }
 
