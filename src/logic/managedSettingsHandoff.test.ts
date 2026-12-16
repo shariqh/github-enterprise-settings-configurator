@@ -3,6 +3,8 @@ import { catalog } from "../catalog"
 import { buildMarkdown, exportObject } from "./export"
 import { defaultIntent } from "./intent"
 import {
+  MANAGED_SETTINGS_BUILDER_URL,
+  buildManagedSettingsBuilderLink,
   buildManagedSettingsHandoff,
   canDownloadManagedSettings,
   serializeManagedSettingsDraft,
@@ -131,5 +133,26 @@ describe("managed-settings handoff", () => {
 
     expect(markdown).toContain("- Not available: GitHub Enterprise Server does not support Copilot managed settings.")
     expect(markdown).toContain("enterprise-server@3.23/copilot/copilot-on-ghes")
+  })
+
+  it("deep-links the reviewed draft into the builder as a plain base64url fragment token", () => {
+    const decode = (link: string) => {
+      const token = link.split("#config=")[1]
+      expect(token).toMatch(/^j\.[A-Za-z0-9_-]+$/)
+      const binary = atob(token.slice(2).replace(/-/g, "+").replace(/_/g, "/"))
+      return JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0))))
+    }
+    const handoff = handoffFor(copilotPlan({ "copilot-local-sandbox": "mandatory" }))
+    const link = buildManagedSettingsBuilderLink(handoff)
+
+    expect(link?.startsWith(`${MANAGED_SETTINGS_BUILDER_URL}#config=j.`)).toBe(true)
+    expect(decode(link ?? "")).toEqual(handoff.draft)
+    expect(decode(buildManagedSettingsBuilderLink({ ...handoff, draft: { note: "café ✓" } }) ?? "")).toEqual({ note: "café ✓" })
+  })
+
+  it("never links an empty or unsupported draft", () => {
+    expect(buildManagedSettingsBuilderLink(handoffFor(copilotPlan(), []))).toBeNull()
+    const ghes: Plan = { ...copilotPlan(), profile: { ...defaultProfile, deployment: "ghes", accountModel: "instance" } }
+    expect(buildManagedSettingsBuilderLink(handoffFor(ghes))).toBeNull()
   })
 })

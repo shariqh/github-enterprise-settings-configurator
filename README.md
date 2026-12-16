@@ -122,4 +122,10 @@ closed on missing, malformed, or non-JSON input.
 
 Choose Markdown when people need to review, assign, and work the plan. Choose JSON when a tool needs the versioned desired-state contract or when the plan should be imported back into the configurator. Both artifacts include readiness, reviewed, remaining, and draft/final metadata. JSON schema v2 keeps the import-critical `profile`, `intent`, `priorities`, `settings[].id/selected`, and `reviewedSettingIds` fields stable; readiness and richer context remain additive.
 
+### Copilot managed-settings draft
+
+When the target profile includes Copilot on GitHub.com or GHE.com, Review shows a draft of Copilot's `managed-settings.json` built from the reviewed Copilot governance decisions that map to documented keys (`src/logic/managedSettingsHandoff.ts`). Unreviewed decisions are listed as awaiting review and never written, and "users decide" choices leave their keys out. The section can download the draft or open it in [Shaker Gilbert's community managed-settings builder](https://github.com/shakerg/enterprise-managed-settings) (not a GitHub product) through a `#config=j.<base64url JSON>` fragment link, where administrators add overrides and builder-only values such as MCP allowlists. The draft is for administrator review: it is not applied and is not observed tenant state. GitHub Enterprise Server shows the section as unsupported, because Copilot policies and managed settings for GHES are configured on GitHub.com or GHE.com ([docs](https://docs.github.com/en/enterprise-server@3.23/copilot/copilot-on-ghes/about-copilot-on-ghes)).
+
+The builder repository has no license, so this project links to it and writes its own encoder rather than copying or vendoring its code. Vendoring the builder would become possible only once it is licensed.
+
 A future adapter may turn the JSON contract into review tickets, policy-as-code drafts, or Terraform-provider inputs after an authorized user validates each setting and the target GitHub capability. Direct application, identity validation, tenant discovery, and billing-resource validation remain explicitly out of scope for this static MVP.

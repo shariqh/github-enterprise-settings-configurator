@@ -1,6 +1,8 @@
 import {
+  MANAGED_SETTINGS_BUILDER_REPO_URL,
   MANAGED_SETTINGS_DEPLOY_URL,
   MANAGED_SETTINGS_REFERENCE_URL,
+  buildManagedSettingsBuilderLink,
   canDownloadManagedSettings,
   formatAssignment,
   serializeManagedSettingsDraft,
@@ -38,6 +40,7 @@ const groups: { status: ManagedSettingsItemStatus; title: string; detail: (item:
 export function ManagedSettingsPanel({ handoff, onDownload }: ManagedSettingsPanelProps) {
   const { availability } = handoff
   const downloadable = canDownloadManagedSettings(handoff)
+  const builderLink = buildManagedSettingsBuilderLink(handoff)
 
   return (
     <section className="review-section managed-settings" aria-labelledby="managed-settings-heading">
@@ -113,6 +116,21 @@ export function ManagedSettingsPanel({ handoff, onDownload }: ManagedSettingsPan
       )}
 
       <div className="managed-settings__actions">
+        {builderLink ? (
+          <a
+            aria-describedby="managed-settings-builder-note"
+            className="button button--primary"
+            href={builderLink}
+            rel="noreferrer"
+            target="_blank"
+          >
+            Open in the managed-settings builder
+          </a>
+        ) : (
+          <button aria-describedby="managed-settings-download-note" className="button button--primary" disabled type="button">
+            Open in the managed-settings builder
+          </button>
+        )}
         <button
           aria-describedby="managed-settings-download-note"
           className="button button--secondary"
@@ -128,6 +146,15 @@ export function ManagedSettingsPanel({ handoff, onDownload }: ManagedSettingsPan
             : "Unavailable until a reviewed decision writes a managed setting for a supported target."}
         </small>
       </div>
+      {builderLink && (
+        <p className="managed-settings__builder-note" id="managed-settings-builder-note">
+          Opens{" "}
+          <a href={MANAGED_SETTINGS_BUILDER_REPO_URL} rel="noreferrer" target="_blank">Shaker Gilbert's community builder</a>
+          {" "}(not a GitHub product) with this draft, where overrides and builder-only values are set. The draft travels in
+          the URL fragment, which browsers don't send to the server. To import a file there instead, use the downloaded
+          managed-settings.json, not the desired-state contract.
+        </p>
+      )}
     </section>
   )
 }
