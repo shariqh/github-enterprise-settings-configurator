@@ -250,6 +250,8 @@ describe("Review Copilot managed-settings draft", () => {
     expect(html).not.toContain("&quot;browserUse&quot;")
     expect(html).toContain("Draft for administrator review. Not applied, not observed tenant state.")
     expect(html).toMatch(/<button[^>]*class="button button--secondary"(?![^>]*disabled)[^>]*>Download draft managed-settings.json/)
+    expect(html).toMatch(/<a[^>]*href="https:\/\/shakerg\.github\.io\/enterprise-managed-settings\/#config=j\.[A-Za-z0-9_-]+"[^>]*>Open in the managed-settings builder/)
+    expect(html).toContain("community builder</a> (not a GitHub product)")
   })
 
   it("disables the download when no reviewed decision writes a managed setting", () => {
@@ -257,6 +259,8 @@ describe("Review Copilot managed-settings draft", () => {
     const html = renderReview(currentPlan, getRecommendedSettings(currentPlan), [])
 
     expect(html).toContain("No reviewed decision writes a managed setting yet")
+    expect(html).not.toContain("#config=")
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Open in the managed-settings builder/)
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Download draft managed-settings.json/)
   })
 

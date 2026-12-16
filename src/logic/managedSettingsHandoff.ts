@@ -154,12 +154,30 @@ export const buildManagedSettingsHandoff = (
 }
 
 export const MANAGED_SETTINGS_FILENAME = "managed-settings.json"
+export const MANAGED_SETTINGS_BUILDER_URL = "https://shakerg.github.io/enterprise-managed-settings/"
+export const MANAGED_SETTINGS_BUILDER_REPO_URL = "https://github.com/shakerg/enterprise-managed-settings"
 
 export const serializeManagedSettingsDraft = (handoff: ManagedSettingsHandoff): string =>
   `${JSON.stringify(handoff.draft, null, 2)}\n`
 
 export const canDownloadManagedSettings = (handoff: ManagedSettingsHandoff): boolean =>
   handoff.availability.status === "available" && !handoff.isEmpty
+
+const toBase64Url = (text: string): string => {
+  let binary = ""
+  for (const byte of new TextEncoder().encode(text)) binary += String.fromCharCode(byte)
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+}
+
+/**
+ * Deep link into the community managed-settings builder. The draft travels in the URL
+ * fragment (`#config=j.<base64url JSON>`), which browsers do not send to the server.
+ * Returns null rather than linking an empty or unsupported draft.
+ */
+export const buildManagedSettingsBuilderLink = (handoff: ManagedSettingsHandoff): string | null =>
+  canDownloadManagedSettings(handoff)
+    ? `${MANAGED_SETTINGS_BUILDER_URL}#config=j.${toBase64Url(JSON.stringify(handoff.draft))}`
+    : null
 
 export const formatAssignment = (assignment: ManagedSettingsAssignment): string =>
   `${assignment.path} = ${JSON.stringify(assignment.value)}`
@@ -211,7 +229,13 @@ export const buildManagedSettingsMarkdown = (handoff: ManagedSettingsHandoff): s
     "### Draft file",
     ...(handoff.isEmpty
       ? ["No reviewed decision writes a managed setting yet, so there is no draft file."]
-      : ["```json", serializeManagedSettingsDraft(handoff).trimEnd(), "```"]),
+      : [
+        "```json",
+        serializeManagedSettingsDraft(handoff).trimEnd(),
+        "```",
+        "",
+        `Open this draft in Shaker Gilbert's community managed-settings builder (not a GitHub product) to add overrides and builder-only values: ${buildManagedSettingsBuilderLink(handoff)}`,
+      ]),
     "",
   ]
 }
