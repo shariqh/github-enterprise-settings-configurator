@@ -145,6 +145,23 @@ All rows above were reviewed on **2026-08-07**.
 | 2026-07-02 | [Cost-center AI-credit pools](https://github.blog/changelog/2026-07-02-cost-centers-now-support-included-usage-caps) | Correct `included-usage-cap` terminology and mechanics. |
 | 2026-07-20 | [Code Quality GA](https://github.blog/changelog/2026-07-20-github-code-quality-is-now-generally-available) | Explicit GHEC/Team support and GHES exclusion; GHE.com remains not documented. |
 
+## 2026-12 product-watch review
+
+On **2026-12-16** every open `product-watch:review` issue (246, filed
+2026-08-08 to 2026-12-16) was triaged against the catalog. Most were closed as
+no impact with a one-line reason on each issue: GHES patch and release-candidate
+notes, CodeQL versions, Copilot model availability, client release notes,
+runner images, secret scanning detectors and usage-metrics API additions. The
+rows below record the entries that changed catalog facts.
+
+| Date | Entry | Disposition |
+| --- | --- | --- |
+| 2026-08-26 | [Global model policy GA](https://github.blog/changelog/2026-08-26-global-model-policy-generally-available) | `copilot-model-policy`: unconfigured and new GA models follow the default model policy (enabled by default). A managed channel has to set that default deliberately. |
+| 2026-10-22 | [Global default for Copilot features GA](https://github.blog/changelog/2026-10-22-global-default-for-copilot-features-generally-available) (announced in [September](https://github.blog/changelog/2026-09-24-default-enablement-of-copilot-features-for-copilot-business-and-enterprise)) | `copilot-model-policy`: unconfigured GA features on "Features & clients" and the MCP servers policy follow the default policy for new features. Consequences and sources updated ([default availability](https://docs.github.com/en/copilot/concepts/enterprise/default-availability)). |
+| 2026-10-19 | [Copilot model policy API](https://github.blog/changelog/2026-10-19-copilot-model-policy-api-for-enterprise-orgs-and-teams) | `copilot-model-policy` apply method adds the GA model policies REST API ([AI controls REST API](https://docs.github.com/en/enterprise-cloud@latest/rest/enterprise-admin/ai-controls)). |
+| 2026-09-03 | [Copilot Business and Enterprise sign-ups reopened](https://github.blog/changelog/2026-09-03-reopening-copilot-business-and-enterprise-signups) (announced in the [August policy and billing update](https://github.blog/changelog/2026-08-28-upcoming-changes-to-github-copilot-policies-and-billing)) | The Team + Copilot Business warning no longer says sign-ups are paused. It now notes upfront per-seat payment for credit card and PayPal billing. The unified Copilot cloud agent and chat policy from the same August post fits the existing `copilot-model-policy` decision. |
+| 2026-10-28 | [GitHub Enterprise includes Copilot](https://github.blog/changelog/2026-10-28-github-enterprise-now-includes-access-to-github-copilot) | **Needs design (#235).** A new Copilot access model (account-team only, metered from the first request, no per-seat AI credits) that the Copilot plan options don't represent yet. |
+
 ## Open verification items
 
 - Obtain an explicit GitHub source or authorized tenant confirmation for Code

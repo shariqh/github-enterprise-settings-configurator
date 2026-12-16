@@ -318,7 +318,7 @@ export function getProfileWarnings(profile: Profile): ProfileIssue[] {
     warnings.push({
       code: "team-copilot-signup",
       field: "licensedProducts.copilot",
-      message: "New self-service Copilot Business sign-ups for Team organizations are paused; confirm an existing or sales-assisted subscription.",
+      message: "Self-service Copilot Business sign-ups reopened in September 2026; with credit card or PayPal billing, each seat is charged upfront before the user gets access.",
     })
   }
   return warnings
