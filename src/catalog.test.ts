@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { catalog, priorityOptions } from "./catalog"
+import { governanceLessonByDecision, governanceLessons } from "./governanceTraining"
 import { deploymentLabels } from "./profileLabels"
 import type { CapabilityId, CapabilityRequirement, Domain, PriorityId, SourceTier } from "./types"
 
@@ -13,6 +14,14 @@ const domains: Domain[] = [
   "Copilot governance",
   "Copilot cost controls",
 ]
+
+it("maps every Copilot governance decision to a known training lesson", () => {
+  const copilotIds = catalog.filter((setting) => setting.domain === "Copilot governance").map((setting) => setting.id)
+  expect(Object.keys(governanceLessonByDecision).sort()).toEqual(copilotIds.sort())
+  for (const [decisionId, lesson] of Object.entries(governanceLessonByDecision)) {
+    expect(lesson && Object.hasOwn(governanceLessons, lesson), decisionId).toBe(true)
+  }
+})
 
 const priorityIds: PriorityId[] = [
   "secure-ghec",
