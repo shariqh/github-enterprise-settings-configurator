@@ -59,8 +59,20 @@ describe("managed-settings handoff", () => {
       .toEqual(expect.arrayContaining(["copilot-agent-bypass-mode", "copilot-browser-use", "copilot-local-sandbox"]))
   })
 
-  it("lists users-decide choices without writing keys, leaving an empty draft", () => {
-    const selections = Object.fromEntries(mappedIds.map((id) => [id, "users-decide"]))
+  it("lists allowlists that need builder input without writing them, but writes an explicit empty lockdown", () => {
+    const curated = handoffFor(copilotPlan())
+    expect(curated.items.filter((item) => item.status === "needs-builder-input").map((item) => item.path).sort())
+      .toEqual(["allowedMcpServers", "strictKnownMarketplaces"])
+    expect(curated.draft).not.toHaveProperty("allowedMcpServers")
+    expect(curated.draft).not.toHaveProperty("strictKnownMarketplaces")
+
+    const lockdown = handoffFor(copilotPlan({ "copilot-mcp-server-posture": "built-in-only", "copilot-plugin-marketplaces": "lockdown" }))
+    expect(lockdown.draft).toMatchObject({ allowedMcpServers: [], strictKnownMarketplaces: [] })
+  })
+
+  it("lists unmanaged choices without writing keys, leaving an empty draft", () => {
+    const selections = Object.fromEntries(catalog.filter((setting) => setting.managedSettings)
+      .map((setting) => [setting.id, setting.choices[setting.choices.length - 1].id]))
     const handoff = handoffFor(copilotPlan(selections))
 
     expect(handoff.draft).toEqual({})

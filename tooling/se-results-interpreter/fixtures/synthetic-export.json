@@ -131,10 +131,10 @@
     "security-rollout"
   ],
   "summary": {
-    "catalogDecisionCount": 35,
+    "catalogDecisionCount": 39,
     "applicableDecisionCount": 18,
     "applicableEditableDecisionCount": 16,
-    "excludedDecisionCount": 17,
+    "excludedDecisionCount": 21,
     "reviewedDecisionCount": 15,
     "derivedDecisionCount": 2,
     "unreviewedDecisionCount": 1,
@@ -155,7 +155,7 @@
     },
     {
       "code": "default-no-exclusions",
-      "message": "17 catalog decisions are excluded by the resolved capability model. Exclusion is a default-no planning result, not live product or tenant validation.",
+      "message": "21 catalog decisions are excluded by the resolved capability model. Exclusion is a default-no planning result, not live product or tenant validation.",
       "decisionIds": [
         "code-quality-targeting",
         "code-quality-setup-findings",
@@ -170,6 +170,10 @@
         "copilot-computer-use",
         "copilot-browser-use",
         "copilot-local-sandbox",
+        "copilot-assisted-permissions",
+        "copilot-mcp-server-posture",
+        "copilot-plugin-marketplaces",
+        "copilot-managed-settings-refresh",
         "cost-center-mapping",
         "cculb",
         "included-usage-cap",
@@ -1631,6 +1635,86 @@
       "id": "copilot-local-sandbox",
       "domain": "Copilot governance",
       "title": "Local agent sandbox",
+      "applicability": {
+        "status": "excluded",
+        "reason": "Excluded by catalog availability: requires at least one of `copilot-business`, `copilot-enterprise`.",
+        "requirements": {
+          "allOf": [],
+          "anyOf": [
+            "copilot-business",
+            "copilot-enterprise"
+          ],
+          "noneOf": [],
+          "missingAllOf": [],
+          "anyOfSatisfied": false,
+          "presentNoneOf": []
+        }
+      }
+    },
+    {
+      "id": "copilot-assisted-permissions",
+      "domain": "Copilot governance",
+      "title": "Assisted permissions",
+      "applicability": {
+        "status": "excluded",
+        "reason": "Excluded by catalog availability: requires at least one of `copilot-business`, `copilot-enterprise`.",
+        "requirements": {
+          "allOf": [],
+          "anyOf": [
+            "copilot-business",
+            "copilot-enterprise"
+          ],
+          "noneOf": [],
+          "missingAllOf": [],
+          "anyOfSatisfied": false,
+          "presentNoneOf": []
+        }
+      }
+    },
+    {
+      "id": "copilot-mcp-server-posture",
+      "domain": "Copilot governance",
+      "title": "MCP server allowlist",
+      "applicability": {
+        "status": "excluded",
+        "reason": "Excluded by catalog availability: requires at least one of `copilot-business`, `copilot-enterprise`.",
+        "requirements": {
+          "allOf": [],
+          "anyOf": [
+            "copilot-business",
+            "copilot-enterprise"
+          ],
+          "noneOf": [],
+          "missingAllOf": [],
+          "anyOfSatisfied": false,
+          "presentNoneOf": []
+        }
+      }
+    },
+    {
+      "id": "copilot-plugin-marketplaces",
+      "domain": "Copilot governance",
+      "title": "Plugin marketplaces",
+      "applicability": {
+        "status": "excluded",
+        "reason": "Excluded by catalog availability: requires at least one of `copilot-business`, `copilot-enterprise`.",
+        "requirements": {
+          "allOf": [],
+          "anyOf": [
+            "copilot-business",
+            "copilot-enterprise"
+          ],
+          "noneOf": [],
+          "missingAllOf": [],
+          "anyOfSatisfied": false,
+          "presentNoneOf": []
+        }
+      }
+    },
+    {
+      "id": "copilot-managed-settings-refresh",
+      "domain": "Copilot governance",
+      "title": "Managed settings refresh",
       "applicability": {
         "status": "excluded",
         "reason": "Excluded by catalog availability: requires at least one of `copilot-business`, `copilot-enterprise`.",
