@@ -37,6 +37,14 @@ Add product, domain, setting, lifecycle, or impact keywords to the corresponding
 
 Public preview, private preview, release candidate, GA, deprecation, and version-specific GHES changes are separate classifications. A candidate may have multiple change types, such as both `deprecation` and `api-change`.
 
+## Auto-triage
+
+`autoTriage` in `config/v2.json` lists checked-in rules for entry classes that have never changed the catalog. Each rule has a stable `id`, a one-line `reason`, an optional `sourceIds` restriction, and at least one matcher: `ghesCandidateTypes` or case-insensitive `titlePatterns`. The current rules cover GHES patch and release-candidate notes, CodeQL versions, Copilot model availability and deprecations, client release roundups, runner images, and secret scanning detectors. They were back-tested against the 2026-12 triage of all 246 review issues (see `docs/catalog-audit-2026.md`). They matched 98 no-impact issues and no issue that led to a catalog change.
+
+A matching candidate is still classified, recorded in the JSON report with its `autoTriageRule`, listed under **Auto-triaged** in the run summary, and added to state fingerprints. It never creates, updates, or reopens a review issue. GHES feature releases, lifecycle changes, and newly discovered versions are never auto-triaged. To stop auto-triaging a class, remove or narrow its rule.
+
+Every review issue that remains carries a **Review hint**: the matched catalog settings to check, or a note that no setting matched and the issue is likely **No impact** unless it changes availability, plans, deployments, GHES support, or a modeled policy.
+
 ## GHES release discovery
 
 `config/v2.json` adds a `ghesRelease` block that models GHES 3.21 as the current baseline and enables daily, evidence-backed discovery of newer versions from the official GHES all-releases index (`.../admin/all-releases`) plus per-version release notes:

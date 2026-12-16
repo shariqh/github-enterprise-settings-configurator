@@ -59,6 +59,59 @@
       "deployments": ["ghes"]
     }
   ],
+  "autoTriage": [
+    {
+      "id": "ghes-patch-or-rc",
+      "reason": "GHES patch and release-candidate notes; the catalog tracks feature-release support, and the GA entry is still reported.",
+      "ghesCandidateTypes": ["ghes-patch-release", "ghes-feature-release-candidate"]
+    },
+    {
+      "id": "codeql-version",
+      "reason": "CodeQL version bump; the catalog models code scanning setup, not query or language versions.",
+      "sourceIds": ["github-changelog"],
+      "titlePatterns": [
+        "^CodeQL \\d"
+      ]
+    },
+    {
+      "id": "copilot-model-lifecycle",
+      "reason": "Copilot model availability or deprecation; copilot-model-policy is model-agnostic.",
+      "sourceIds": ["github-changelog"],
+      "titlePatterns": [
+        "\\b(Claude|GPT-\\d|Gemini|Grok|MAI[- ]?Code|Kimi|DeepSeek|Llama|Mistral)\\b",
+        "models? (are |is )?deprecated|deprecation of (selected )?(GitHub )?Copilot models"
+      ]
+    },
+    {
+      "id": "copilot-client-release-notes",
+      "reason": "Client or IDE release roundup with no new administrator policy.",
+      "sourceIds": ["github-changelog"],
+      "titlePatterns": [
+        "weekly releases",
+        "^GitHub Copilot in (VS Code|Visual Studio|JetBrains)\\b",
+        "Copilot for JetBrains",
+        "^GitHub Copilot app, .*releases$"
+      ]
+    },
+    {
+      "id": "runner-image-lifecycle",
+      "reason": "Runner image or runtime lifecycle; runner-network models trust boundaries, not images.",
+      "sourceIds": ["github-changelog"],
+      "titlePatterns": [
+        "runner images?\\b",
+        "^(Ubuntu|macOS|Windows) \\d+.* generally available",
+        "^Node \\d+ is no longer available"
+      ]
+    },
+    {
+      "id": "secret-scanning-detectors",
+      "reason": "Secret scanning detector or detection-quality change; secret-scanning-push-protection is detector-agnostic.",
+      "sourceIds": ["github-changelog"],
+      "titlePatterns": [
+        "^Secret scanning (adds|detects|upgrades|reduces|blocks)\\b"
+      ]
+    }
+  ],
   "products": [
     {
       "id": "code-quality",
