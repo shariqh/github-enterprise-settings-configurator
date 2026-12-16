@@ -297,7 +297,7 @@ export function getProfileErrors(profile: Profile): ProfileIssue[] {
       code: "unsupported-copilot",
       field: "licensedProducts.copilot",
       message: profile.deployment === "ghes"
-        ? `GitHub Copilot is not available for ${deploymentLabels.ghes}.`
+        ? `Copilot is not planned on a ${deploymentLabels.ghes} profile: Copilot licenses and policies are managed on a companion GitHub.com or GHE.com enterprise account.`
         : "The selected Copilot plan is not supported by this deployment and base plan.",
     })
   }

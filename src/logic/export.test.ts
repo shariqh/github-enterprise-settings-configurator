@@ -90,7 +90,7 @@ describe("exportObject", () => {
     expect(result.profile.planningScope).toEqual(plan.profile.planningScope)
     expect(result.catalog.documentationBaseline).toEqual(expect.objectContaining({
       enterpriseServerTarget: "latest generally available release",
-      enterpriseServer: "3.21.4",
+      enterpriseServer: "3.23.0",
     }))
     expect(result.capabilityContext.resolvedCapabilities).toContain("enterprise-account")
     expect(result.planningContext.priorities[0]).toEqual(expect.objectContaining({
