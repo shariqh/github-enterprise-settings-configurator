@@ -593,6 +593,44 @@ function normalizeEntry(entry) {
   return normalized;
 }
 
+function compileAutoTriageRule(rule) {
+  return {
+    ...rule,
+    titleRegexes: (rule.titlePatterns ?? []).map((pattern) => new RegExp(pattern, "i")),
+  };
+}
+
+// Returns the first auto-triage rule that matches, or null. A rule matches when
+// its optional sourceIds include the entry's source and either its GHES
+// candidate types or one of its title patterns match.
+export function matchAutoTriage(entry, ghesCandidateType, rules = []) {
+  for (const rule of rules.map(compileAutoTriageRule)) {
+    if (rule.sourceIds && !rule.sourceIds.includes(entry.sourceId)) {
+      continue;
+    }
+    const typeMatch = Boolean(ghesCandidateType)
+      && (rule.ghesCandidateTypes ?? []).includes(ghesCandidateType);
+    const titleMatch = rule.titleRegexes.some((regex) => regex.test(entry.title));
+    if (typeMatch || titleMatch) {
+      return {id: rule.id, reason: rule.reason};
+    }
+  }
+  return null;
+}
+
+function reviewHint(candidate) {
+  if (candidate.unmodeledVersion) {
+    return "Decide whether to model this GHES version: update the documentation baseline, version-specific sources, and capability facts.";
+  }
+  if (candidate.settingIds.length > 0) {
+    return `Check the matched catalog settings (${candidate.settingIds.map((id) => `\`${id}\``).join(", ")}) for changed choices, availability, consequences, or sources.`;
+  }
+  if (candidate.impactSurfaces.every((surface) => surface === "documentation-only")) {
+    return "No catalog setting matched. Close as **No impact** unless this changes availability, plans, deployments, GHES support, or a modeled policy.";
+  }
+  return `No catalog setting matched, but it touches ${candidate.impactSurfaces.join(", ")}. Decide whether an existing setting covers it or a new decision is needed.`;
+}
+
 export function classifyEntry(rawEntry, config) {
   const entry = normalizeEntry(rawEntry);
   const text = `${entry.title} ${entry.summary}`.toLowerCase();
@@ -661,6 +699,10 @@ export function classifyEntry(rawEntry, config) {
     matchedRules.push(`ghes-candidate-type:${ghesCandidateType}`);
   }
   const allChangeTypes = ghesCandidateType ? [ghesCandidateType, ...changeTypes] : changeTypes;
+  const autoTriage = matchAutoTriage(entry, ghesCandidateType, config.autoTriage);
+  if (autoTriage) {
+    matchedRules.push(`auto-triage:${autoTriage.id}`);
+  }
   const relevant = domainMatches.length > 0 || productMatches.length > 0 || Boolean(ghesCandidateType);
   const confidence = settings.length > 0 && changeTypeMatches.length > 0
     ? "high"
@@ -684,6 +726,7 @@ export function classifyEntry(rawEntry, config) {
     plans: [...new Set(plans)],
     impactSurfaces: [...new Set(impactSurfaces)],
     confidence,
+    autoTriage,
     matchedRules: [...new Set(matchedRules)].sort(),
   };
 }
@@ -722,6 +765,38 @@ export function validateConfig(config) {
       throw new Error(`Invalid or duplicate source definition: ${source.id ?? "<missing>"}`);
     }
     sourceIds.add(source.id);
+  }
+  if (config.autoTriage !== undefined) {
+    if (!Array.isArray(config.autoTriage)) {
+      throw new Error("autoTriage must be an array of rules");
+    }
+    const ruleIds = new Set();
+    for (const rule of config.autoTriage) {
+      if (!rule.id || !rule.reason || ruleIds.has(rule.id)) {
+        throw new Error(`Invalid or duplicate autoTriage rule: ${rule.id ?? "<missing>"}`);
+      }
+      ruleIds.add(rule.id);
+      if ((rule.titlePatterns ?? []).length === 0 && (rule.ghesCandidateTypes ?? []).length === 0) {
+        throw new Error(`autoTriage rule ${rule.id} needs titlePatterns or ghesCandidateTypes`);
+      }
+      for (const sourceId of rule.sourceIds ?? []) {
+        if (!sourceIds.has(sourceId)) {
+          throw new Error(`autoTriage rule ${rule.id} references unknown source ${sourceId}`);
+        }
+      }
+      for (const type of rule.ghesCandidateTypes ?? []) {
+        if (!Object.values(GHES_RELEASE_KINDS).includes(type)) {
+          throw new Error(`autoTriage rule ${rule.id} references unknown GHES candidate type ${type}`);
+        }
+      }
+      for (const pattern of rule.titlePatterns ?? []) {
+        try {
+          new RegExp(pattern, "i");
+        } catch (error) {
+          throw new Error(`autoTriage rule ${rule.id} has an invalid title pattern: ${pattern}`, {cause: error});
+        }
+      }
+    }
   }
 
   if (schemaVersion === 2) {
@@ -786,6 +861,9 @@ export function planIssueActions(candidates, issues, knownFingerprints = []) {
 
   return candidates.map((candidate) => {
     const existing = issuesByKey.get(candidate.candidateKey);
+    if (candidate.autoTriage) {
+      return {type: "skip", reason: "auto-triaged", candidate, issue: existing?.issue ?? null};
+    }
     if (existing?.markers.fingerprint === candidate.fingerprint) {
       return {type: "skip", reason: "existing-issue", candidate, issue: existing.issue};
     }
@@ -888,6 +966,8 @@ ${candidate.matchedRules.map((rule) => `- \`${rule}\``).join("\n") || "- No expl
 
 ## Human disposition
 
+**Review hint:** ${reviewHint(candidate)}
+
 Select one disposition and record supporting notes:
 
 ${DISPOSITIONS.map(
@@ -920,6 +1000,17 @@ export function renderReportMarkdown(report) {
     `Candidates: ${report.candidateCount}`,
     `Actions: ${count("create")} create, ${count("update")} update, ${count("skip")} skip`,
   ];
+  const autoTriaged = (report.actions ?? []).filter((action) => action.reason === "auto-triaged");
+  if (autoTriaged.length > 0) {
+    lines.push(
+      "",
+      `## Auto-triaged (${autoTriaged.length})`,
+      "",
+      "These entries matched a no-impact rule in `autoTriage` and did not create, update, or reopen an issue.",
+      "",
+      ...autoTriaged.map((action) => `- \`${action.autoTriageRule}\` — ${action.title}`),
+    );
+  }
   if (report.errors.length > 0) {
     lines.push("", "## Source failures", "");
     lines.push(...report.errors.map((error) => `- **${error.sourceId}:** ${error.message}`));

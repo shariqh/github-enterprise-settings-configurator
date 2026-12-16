@@ -9,6 +9,7 @@ import {
   parseIssueMarkers,
   planIssueActions,
   renderIssueBody,
+  renderReportMarkdown,
   validateConfig,
 } from "../lib/core.mjs";
 import {parseState, renderStateBody, runProductWatch} from "../lib/runner.mjs";
@@ -318,4 +319,105 @@ test("successful runs create, dedupe, and preserve reviewer state on update", as
   assert.ok(third.actions.some((action) => action.type === "update"));
   assert.match(reviewIssue.body, /^- \[x\] Defer until GA$/m);
   assert.match(reviewIssue.body, /Wait for the preview to reach GA/);
+});
+
+const configV2 = validateConfig(
+  JSON.parse(await readFile(new URL("../config/v2.json", import.meta.url), "utf8")),
+);
+const changelogEntry = (title, summary = "") => ({
+  id: `https://github.blog/changelog/2026-12-01-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+  sourceId: "github-changelog",
+  sourceLabel: "GitHub Changelog",
+  sourceUrl: "https://blog.github.com/changelog/feed/",
+  title,
+  url: `https://github.blog/changelog/2026-12-01-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+  publishedAt: "2026-12-01T00:00:00Z",
+  summary: summary || `${title} for GitHub Copilot and GitHub Advanced Security.`,
+  deployments: ["ghec", "ghe.com", "ghes"],
+  sourceVersion: null,
+});
+
+test("v2 auto-triage rules tag no-impact entries and leave policy changes for review", () => {
+  const triaged = {
+    "CodeQL 2.27.4 improves accuracy and query metadata": "codeql-version",
+    "Claude Haiku 5.5 in GitHub Copilot": "copilot-model-lifecycle",
+    "GitHub Copilot models deprecated on December 14, 2026": "copilot-model-lifecycle",
+    "GitHub Copilot weekly releases — November 9": "copilot-client-release-notes",
+    "Red Hat Enterprise Linux runner images now generally available": "runner-image-lifecycle",
+    "Secret scanning adds detectors for Datadog and Siemens": "secret-scanning-detectors",
+  };
+  for (const [title, ruleId] of Object.entries(triaged)) {
+    const candidate = classifyEntry(changelogEntry(title), configV2);
+    assert.equal(candidate.autoTriage?.id, ruleId, title);
+    assert.ok(candidate.matchedRules.includes(`auto-triage:${ruleId}`), title);
+  }
+  for (const title of [
+    "Enforce GitHub Advanced Security configurations",
+    "Global default for Copilot features generally available",
+    "Block pull requests with exposed secrets from merging",
+    "GitHub Enterprise Server 3.23 is now generally available",
+  ]) {
+    assert.equal(classifyEntry(changelogEntry(title), configV2).autoTriage, null, title);
+  }
+});
+
+test("auto-triage uses GHES candidate types, not titles, for release notes", () => {
+  const notes = (title) => ({
+    ...changelogEntry(title, `GitHub Enterprise Server ${title} release notes.`),
+    id: `https://docs.github.com/en/enterprise-server@3.21/admin/release-notes#${title}`,
+    url: `https://docs.github.com/en/enterprise-server@3.21/admin/release-notes#${title}`,
+    sourceId: "ghes-3.21-release-notes",
+    sourceVersion: "3.21",
+    deployments: ["ghes"],
+  });
+  assert.equal(classifyEntry(notes("3.21.13"), configV2).autoTriage?.id, "ghes-patch-or-rc");
+  assert.equal(classifyEntry(notes("3.21.0"), configV2).autoTriage, null);
+});
+
+test("auto-triaged candidates never create, update, or reopen issues", () => {
+  const candidate = classifyEntry(
+    changelogEntry("CodeQL 2.27.4 improves accuracy and query metadata"),
+    configV2,
+  );
+  const closedIssue = {
+    number: 252,
+    state: "closed",
+    body: `<!-- product-watch:key:${candidate.candidateKey} -->\n<!-- product-watch:fingerprint:${"0".repeat(64)} -->`,
+  };
+  const [withIssue] = planIssueActions([candidate], [closedIssue]);
+  assert.equal(withIssue.type, "skip");
+  assert.equal(withIssue.reason, "auto-triaged");
+  assert.equal(withIssue.issue.number, 252);
+  const [withoutIssue] = planIssueActions([candidate], []);
+  assert.equal(withoutIssue.type, "skip");
+  assert.equal(withoutIssue.reason, "auto-triaged");
+
+  const markdown = renderReportMarkdown({
+    status: "dry-run",
+    dryRun: true,
+    retrievedAt: "2026-12-16T00:00:00.000Z",
+    sources: [],
+    errors: [],
+    candidateCount: 1,
+    actions: [{type: "skip", reason: "auto-triaged", autoTriageRule: "codeql-version", title: candidate.title}],
+  });
+  assert.match(markdown, /## Auto-triaged \(1\)/);
+  assert.match(markdown, /`codeql-version` — CodeQL 2\.27\.4/);
+});
+
+test("review issues carry a next-step hint", () => {
+  const body = renderIssueBody(classifyEntry(
+    changelogEntry("Profiles now show your highest achievement badge tier", "GitHub Copilot profiles show badges."),
+    configV2,
+  ));
+  assert.match(body, /\*\*Review hint:\*\* No catalog setting matched\. Close as \*\*No impact\*\*/);
+});
+
+test("autoTriage rules are validated", () => {
+  const withRules = (autoTriage) => ({...structuredClone(configV2), autoTriage});
+  assert.throws(() => validateConfig(withRules([{id: "x", reason: "r"}])), /needs titlePatterns or ghesCandidateTypes/);
+  assert.throws(() => validateConfig(withRules([{id: "x", reason: "r", titlePatterns: ["("]}])), /invalid title pattern/);
+  assert.throws(() => validateConfig(withRules([{id: "x", reason: "r", sourceIds: ["nope"], titlePatterns: ["a"]}])), /unknown source/);
+  assert.throws(() => validateConfig(withRules([{id: "x", reason: "r", ghesCandidateTypes: ["ghes-nope"]}])), /unknown GHES candidate type/);
+  assert.throws(() => validateConfig(withRules({})), /must be an array/);
 });

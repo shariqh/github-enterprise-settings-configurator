@@ -276,6 +276,7 @@ export async function runProductWatch({
       title: action.candidate.title,
       issueNumber: action.issue?.number ?? null,
       issueUrl: action.issue?.html_url ?? null,
+      autoTriageRule: action.candidate.autoTriage?.id ?? null,
     }));
 
     if (dryRun) {
