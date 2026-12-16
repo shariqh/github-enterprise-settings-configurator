@@ -68,6 +68,19 @@ test("normalization produces a stable fingerprint", () => {
   );
 });
 
+test("changelog entries keep their identity after the feed moved to blog.github.com", () => {
+  const source = config.sources[0];
+  const item = (host) => ingestSourceContent(
+    source,
+    `<rss><channel><item><title>Change</title><link>https://${host}/changelog/2026-12-01-change/</link><pubDate>2026-12-01T00:00:00Z</pubDate><description>Body</description></item></channel></rss>`,
+  )[0];
+  const legacy = classifyEntry(item("github.blog"), config);
+  const moved = classifyEntry(item("blog.github.com"), config);
+  assert.equal(moved.url, "https://github.blog/changelog/2026-12-01-change/");
+  assert.equal(moved.candidateKey, legacy.candidateKey);
+  assert.equal(moved.fingerprint, legacy.fingerprint);
+});
+
 test("numeric entity decoding rejects invalid Unicode scalar values safely", () => {
   assert.equal(
     decodeEntities("valid &#65; invalid &#9999999; &#xFFFFFFFF; &#xD800;"),
