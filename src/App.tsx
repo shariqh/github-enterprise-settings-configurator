@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { ChangeEvent } from "react"
 import { priorityOptions } from "./catalog"
+import { governanceTrainingFor } from "./governanceTraining"
 import { ChoiceGroup } from "./components/ChoiceGroup"
 import { Review } from "./components/Review"
 import {
@@ -1017,6 +1018,7 @@ interface GuidedDecisionProps {
 function GuidedDecision({ item, index, total, reviewed, canGoPrevious, onChange, onPrevious, onNext }: GuidedDecisionProps) {
   const { setting, selected, recommended, disposition } = item
   const derived = setting.editable === false
+  const training = governanceTrainingFor(setting.id)
   return (
     <div className="guided-decision">
       <div className="decision-progress">
@@ -1033,6 +1035,9 @@ function GuidedDecision({ item, index, total, reviewed, canGoPrevious, onChange,
         <span className="section-kicker">{setting.title}</span>
         <h2 data-workspace-focus="decision" tabIndex={-1}>{setting.prompt}</h2>
         <p className="decision-lede">Choose the desired value for this plan. The current recommendation reflects your target profile, planning intent, and selected priorities.</p>
+        {training && (
+          <p>Learn more (community training): <a href={training.url} rel="noreferrer" target="_blank">{training.label}</a></p>
+        )}
         {setting.editable === false && <p className="derived-note">This value is derived from the target profile.</p>}
         <ChoiceGroup
           choices={setting.choices}

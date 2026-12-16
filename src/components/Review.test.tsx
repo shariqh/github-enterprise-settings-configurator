@@ -243,6 +243,7 @@ describe("Review Copilot managed-settings draft", () => {
     const html = renderReview(currentPlan, settings, ["copilot-computer-use", "copilot-mcp-server-posture"])
 
     expect(html).toContain("Copilot managed-settings draft")
+    expect(html).toMatch(/Learn more \(community training\): <a href="https:\/\/github\.com\/beardofedu\/awesome-copilot-governance\/blob\/[0-9a-f]{40}\/docs\/sections\/managed-settings\.md"/)
     expect(html).toContain("features.computerUse = false")
     expect(html).toContain("Awaiting review (not written)")
     expect(html).toContain("Configured elsewhere")
@@ -272,6 +273,7 @@ describe("Review Copilot managed-settings draft", () => {
     const html = renderReview(currentPlan, getRecommendedSettings(currentPlan))
 
     expect(html).toContain("GitHub Enterprise Server does not support Copilot managed settings")
+    expect(html).not.toContain("Learn more (community training)")
     expect(html).toContain("enterprise-server@3.23/copilot/copilot-on-ghes/about-copilot-on-ghes")
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Download draft managed-settings.json/)
   })
