@@ -18,6 +18,11 @@ import {
 } from "./logic/export"
 import type { ExportFormat } from "./logic/export"
 import {
+  MANAGED_SETTINGS_FILENAME,
+  buildManagedSettingsHandoff,
+  serializeManagedSettingsDraft,
+} from "./logic/managedSettingsHandoff"
+import {
   clearCachedPlan,
   parseImportedPlan,
   readCachedPlan,
@@ -167,6 +172,7 @@ function App() {
     .filter((item) => isReviewed(item, reviewed))
     .map((item) => item.setting.id)
   const reviewAnalysis = buildPlanReviewAnalysis(plan, settings, reviewedSettingIds)
+  const managedSettingsHandoff = buildManagedSettingsHandoff(plan, settings, reviewAnalysis.reviewedSettingIds)
   const activeSectionLabel = activeSection === "profile"
     ? "Target profile"
     : activeSection === "review"
@@ -475,6 +481,10 @@ function App() {
     setPendingDraftExport(null)
   }
 
+  const downloadManagedSettings = () => {
+    download(MANAGED_SETTINGS_FILENAME, serializeManagedSettingsDraft(managedSettingsHandoff), "application/json")
+  }
+
   const requestExport = (format: ExportFormat) => {
     if (reviewAnalysis.readiness.isReady) {
       downloadExport(format)
@@ -700,8 +710,10 @@ function App() {
             <Review
               analysis={reviewAnalysis}
               intent={intent}
+              managedSettings={managedSettingsHandoff}
               onCancelDraftExport={() => setPendingDraftExport(null)}
               onConfirmDraftExport={confirmDraftExport}
+              onDownloadManagedSettings={downloadManagedSettings}
               onOpenDomain={openDomain}
               onRequestExport={requestExport}
               pendingDraftExport={pendingDraftExport}

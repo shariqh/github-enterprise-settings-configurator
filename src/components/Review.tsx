@@ -3,15 +3,19 @@ import { buildNextStepLanes } from "../logic/nextSteps"
 import type { ExportFormat } from "../logic/export"
 import type { PlanReviewAnalysis } from "../logic/readiness"
 import { DomainLandscape, PlanSignature } from "./VisualPlanning"
+import { ManagedSettingsPanel } from "./ManagedSettingsPanel"
+import type { ManagedSettingsHandoff } from "../logic/managedSettingsHandoff"
 import type { Domain, PlanIntent, RecommendedSetting } from "../types"
 
 interface ReviewProps {
   settings: RecommendedSetting[]
   intent: PlanIntent
   analysis: PlanReviewAnalysis
+  managedSettings: ManagedSettingsHandoff
   pendingDraftExport: ExportFormat | null
   onCancelDraftExport: () => void
   onConfirmDraftExport: () => void
+  onDownloadManagedSettings: () => void
   onRequestExport: (format: ExportFormat) => void
   onOpenDomain: (domain: Domain) => void
 }
@@ -39,9 +43,11 @@ export function Review({
   settings,
   intent,
   analysis,
+  managedSettings,
   pendingDraftExport,
   onCancelDraftExport,
   onConfirmDraftExport,
+  onDownloadManagedSettings,
   onRequestExport,
   onOpenDomain,
 }: ReviewProps) {
@@ -292,6 +298,8 @@ export function Review({
           ))}
         </details>
       </section>
+
+      <ManagedSettingsPanel handoff={managedSettings} onDownload={onDownloadManagedSettings} />
 
       <section className="review-section review-narrative" aria-labelledby="review-customer-takeaway-heading">
         <header>
