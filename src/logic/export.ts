@@ -1,5 +1,6 @@
 import { catalog, priorityOptions } from "../catalog"
 import { catalogMetadata } from "../catalogMetadata"
+import { governanceTrainingFor } from "../governanceTraining"
 import { resolveProfile } from "./capabilities"
 import { buildPlanSignature, intentAxes, intentAxisDefinitions, intentLabel } from "./intent"
 import {
@@ -226,6 +227,7 @@ export const buildMarkdown = (
       const index = settings.findIndex((candidate) => candidate.setting.id === item.setting.id) + 1
       const status = getDecisionReviewStatus(item, reviewedIds)
       const choice = selectedChoice(item)
+      const training = governanceTrainingFor(item.setting.id)
       return [
         `- [ ] **${index}. ${item.setting.title} — ${choice?.label ?? item.selected}**`,
         `  - Decision ID: \`${item.setting.id}\`; review state: ${status}; disposition: ${item.disposition.toLowerCase()}.`,
@@ -236,6 +238,7 @@ export const buildMarkdown = (
         `  - Consequences: ${item.setting.consequences}`,
         `  - Tradeoff: ${item.setting.tradeoff}`,
         ...sourceLines(item.setting.sources),
+        ...(training ? [`  - Learn more (community training): [${training.label}](${training.url})`] : []),
         "",
       ]
     }),
