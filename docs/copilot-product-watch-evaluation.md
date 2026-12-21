@@ -130,10 +130,17 @@ gh aw validate copilot-product-watch-evaluation --strict
 `gh aw compile` pins generated actions and dependencies in the lock workflow.
 The checked-in source actions use full commit SHAs instead of mutable major
 tags. Compiler-generated action families use the embedded pins from the exact
-`gh-aw v0.85.4` binary; `.github/aw/actions-lock.json` retains the
+`gh-aw v0.91.7` binary; `.github/aw/actions-lock.json` retains the
 non-embedded gh-aw setup resolution. Do not hand-edit either lock. Two clean
-strict compiles with v0.85.4 must produce byte-identical source and action
+strict compiles with v0.91.7 must produce byte-identical source and action
 locks.
+
+From v0.91.7 the compiler rejects `tools.web-fetch` for the default Copilot
+engine, so the source sets `engine.copilot-sdk: true` to keep the
+proxy-aware fetch tool. The runtime behavior described above (the empty-batch
+`noop` short-circuit, `web-fetch` retrieval records, and safe-output timeout
+propagation) was verified against v0.85.4; re-check it on the first authorized
+v0.91.7 run.
 
 `gh aw audit` operates on a completed workflow run ID, so it cannot run before
 the authentication prerequisite is met and the workflow has executed. After

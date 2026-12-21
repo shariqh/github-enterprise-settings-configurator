@@ -20,6 +20,7 @@ permissions:
 engine:
   id: copilot
   agent: product-watch-analyst
+  copilot-sdk: true
 
 max-ai-credits: 100
 max-turns: 30
@@ -49,7 +50,7 @@ tools:
 
 steps:
   - name: Set up Node.js
-    uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+    uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
     with:
       node-version: 22
   - name: Select managed product-watch fingerprints
@@ -61,7 +62,7 @@ steps:
       --output .github/aw/product-watch-evaluation-candidates.json
       --safe-outputs "$GH_AW_SAFE_OUTPUTS"
   - name: Persist exact evaluation selection
-    uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
     with:
       name: product-watch-evaluation-selection-${{ github.run_id }}
       path: .github/aw/product-watch-evaluation-candidates.json
@@ -100,11 +101,11 @@ safe-outputs:
           with:
             persist-credentials: false
         - name: Set up Node.js
-          uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+          uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
           with:
             node-version: 22
         - name: Restore exact evaluation selection
-          uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+          uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
           with:
             name: product-watch-evaluation-selection-${{ github.run_id }}
             path: ${{ runner.temp }}/product-watch-evaluation-selection
